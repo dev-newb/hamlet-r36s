@@ -1,4 +1,4 @@
-"""Hamlet on ArkOS. Stage images follow the position of the normal SDL audio queue."""
+"""Hamlet on ArkOS. Both live and cached pictures follow the SDL audio clock."""
 
 import bisect
 import ctypes as c
@@ -13,7 +13,8 @@ os.chdir(os.path.dirname(os.path.realpath(__file__)))
 os.environ.setdefault("SDL_AUDIODRIVER", "alsa")
 os.environ.setdefault("SDL_RENDER_SCALE_QUALITY", "0")
 S = c.CDLL("libSDL2-2.0.so.0")
-O = c.CDLL("libopusfile.so.0")
+live = Path("live.json").is_file()
+O = None if live else c.CDLL("libopusfile.so.0")
 T = c.CDLL("libSDL2_ttf-2.0.so.0")
 P, I, U, L, C = c.c_void_p, c.c_int, c.c_uint32, c.c_int64, c.c_char_p
 Rect = I * 4
@@ -73,11 +74,12 @@ for name, ret, args in [
     ("DisableScreenSaver", None, ()),
 ]:
     bind(S, "SDL_" + name, ret, *args)
-bind(O, "op_open_file", P, C, P)
-bind(O, "op_pcm_total", L, P, I)
-bind(O, "op_pcm_seek", I, P, L)
-bind(O, "op_read_stereo", I, P, P, I)
-bind(O, "op_free", None, P)
+if O is not None:
+    bind(O, "op_open_file", P, C, P)
+    bind(O, "op_pcm_total", L, P, I)
+    bind(O, "op_pcm_seek", I, P, L)
+    bind(O, "op_read_stereo", I, P, P, I)
+    bind(O, "op_free", None, P)
 bind(T, "TTF_Init", I)
 bind(T, "TTF_OpenFont", P, C, I)
 bind(T, "TTF_RenderUTF8_Blended", P, P, C, U)
@@ -97,12 +99,12 @@ def check(x):
     return x
 
 
-info = json.loads(Path("index.json").read_text())
+info = json.loads(Path("live.json" if live else "index.json").read_text())
 fps = info["fps"]
 # The emulator owns the first 336 stage frames too. Advance Opus by the
 # same interval so that the title appears once and the audio clock never resets.
 boot = None
-if Path("boot.json").exists() and "--stage-only" not in sys.argv:
+if not live and Path("boot.json").exists() and "--stage-only" not in sys.argv:
     boot = json.loads(Path("boot.json").read_text())
     if boot["stats"] != [114801468, 94528, 1014] or boot["overlap"] != 336:
         raise RuntimeError("Unverified boot replay")
@@ -112,23 +114,28 @@ if Path("boot.json").exists() and "--stage-only" not in sys.argv:
         raise RuntimeError("Opening images are incomplete")
 boot_end = boot["total"] if boot else 0
 offset = boot_end - round(boot["overlap"] * 48000 / fps) if boot else 0
+has_opening = bool(boot) or live
+if live:
+    offset = info["clocks"]["0"]
 
 
 def at(k):
+    if live and str(k) in info["clocks"]:
+        return info["clocks"][str(k)]
     return offset + int(k * 48000 / fps + 0.99999)
 
 
 chapters = list(info["chapters"])
 marks = [at(k) for k, _ in chapters]
-if boot:
+if has_opening:
     chapters.insert(0, (0, "Hamlet title"))
     marks.insert(0, offset)
 menu = sorted(
-    [(0, "Mario opening" if boot else "Title", False)]
+    [(0, "Mario opening" if has_opening else "Title", False)]
     + [(pos, label, False) for pos, (_, label) in zip(marks, chapters)]
     + [(at(k), label, True) for k, label in info.get("highlights", [])]
 )
-groups = info["groups"]
+groups = info.get("groups", [])
 keys = [g[2][0] for g in groups]
 
 
@@ -256,8 +263,8 @@ class Sound:
 
 
 class Screen:
-    def __init__(self):
-        self.stage = Stage()
+    def __init__(self, stage=None):
+        self.stage = stage if stage is not None else Stage()
         self.win = good(
             S.SDL_CreateWindow(
                 b"Hamlet",
@@ -325,7 +332,7 @@ class Screen:
             self.label(
                 76,
                 145,
-                chapters[i][1] if i >= 0 else ("Mario opening" if boot else "Overture"),
+                chapters[i][1] if i >= 0 else ("Mario opening" if has_opening else "Overture"),
                 23,
             )
             self.rect(76, 193, 488, 5, (61, 66, 84))
@@ -391,13 +398,14 @@ class Screen:
         for f in self.fonts.values():
             T.TTF_CloseFont(f)
         T.TTF_Quit()
-        self.stage.file.close()
+        if not live:
+            self.stage.file.close()
         if boot:
             self.stage.boot_file.close()
 
 
 def save(pos):
-    name = "position-v2" if boot else "position"
+    name = "position-live" if live else ("position-v2" if boot else "position")
     tmp = Path(name + ".new")
     tmp.write_text(str(max(0, int(pos))))
     tmp.replace(name)
@@ -405,6 +413,8 @@ def save(pos):
 
 def load():
     try:
+        if live:
+            return int(Path("position-live").read_text())
         if boot and Path("position-v2").exists():
             return int(Path("position-v2").read_text())
         old = int(Path("position").read_text())
@@ -424,7 +434,7 @@ def run(v, a):
     paused = False
     selected = None
     bookmark = load()
-    if boot and 0 < bookmark < a.total:
+    if has_opening and 0 < bookmark < a.total:
         v.welcome(bookmark)
         evt = (U * 16)()
         ready = time.monotonic() + 0.35
@@ -512,7 +522,7 @@ def run(v, a):
         if time.monotonic() - lastsave > 60 and not paused:
             save(p)
             lastsave = time.monotonic()
-        time.sleep((0.0015 if p < boot_end else 0.012) if not paused else 0.025)
+        time.sleep((0.0015 if live or p < boot_end else 0.012) if not paused else 0.025)
 
 
 def test(v, a):
@@ -565,11 +575,20 @@ def test(v, a):
 def main():
     check(S.SDL_Init(0x230))
     try:
-        a = Sound()
+        if live:
+            from transport import LiveSound
+
+            a = LiveSound(info, S, Spec(48000, 0x8010, 2, 0, 512))
+        else:
+            a = Sound()
         try:
-            v = Screen()
+            v = Screen(a if live else None)
             try:
-                if "--check" in sys.argv:
+                if live and ("--check" in sys.argv or "--check-display" in sys.argv):
+                    from check_live import test_player
+
+                    test_player(v, a, menu, info, "--check-display" in sys.argv)
+                elif "--check" in sys.argv:
                     test(v, a)
                 else:
                     run(v, a)

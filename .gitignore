@@ -16,3 +16,14 @@ __pycache__/
 .venv/
 .ruff_cache/
 .DS_Store
+*.o
+*.dylib
+*.r08
+*.video
+*.rgb
+*.pal
+*.idx
+*.fcs
+cartridge.path
+live.json
+position-live*

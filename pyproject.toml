@@ -3,6 +3,9 @@ target-version = "py312"
 
 [tool.ruff.per-file-target-version]
 "player/*.py" = "py37"
+"live/check_live.py" = "py37"
+"live/emulator.py" = "py37"
+"live/transport.py" = "py37"
 "tests/*.py" = "py37"
 
 [tool.ruff.lint]

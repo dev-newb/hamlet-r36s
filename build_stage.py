@@ -5,6 +5,7 @@ from pathlib import Path
 import numpy as np
 from play import FPS
 from capture import pal
+from chapters import scene_index
 from functools import lru_cache
 from collections import deque
 from concurrent.futures import ThreadPoolExecutor
@@ -80,28 +81,9 @@ with ThreadPoolExecutor(3) as pool, (out / "stage.bin").open("wb") as f:
         flush(f)
     while pending:
         write_one(f)
-highlights = {
-    295: "To thine own self be true",
-    383: "Something is rotten",
-    692: "Words, words, words",
-    957: "To be, or not to be",
-    987: "Get thee to a nunnery",
-    1350: "A rat?",
-    1984: "Alas, poor Yorick",
-    2292: "The rest is silence",
-}
-lines = [[k - 6, highlights[j]] for k, j, _ in speech if j in highlights]
+index = scene_index(Path("show.json"))
+assert index["fps"] == FPS and index["frames"] == F
 (out / "index.json").write_text(
-    json.dumps(
-        dict(
-            fps=FPS,
-            frames=F,
-            groups=groups,
-            chapters=chaps,
-            highlights=lines,
-            first=speech[0][0],
-        ),
-        separators=(",", ":"),
-    )
+    json.dumps(dict(index, groups=groups), separators=(",", ":"))
 )
 print("stage", F, F / FPS, len(groups), len(speech), len(chaps), pixels.cache_info())

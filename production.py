@@ -11,6 +11,11 @@ def main():
         parser.add_argument(
             "--" + opt, required=True, type=lambda s: Path(s).expanduser().resolve()
         )
+    parser.add_argument(
+        "--cast-only",
+        action="store_true",
+        help="Stop after the raw cast mix and cues for live FCEUmm playback",
+    )
     args = parser.parse_args()
     here = Path(__file__).resolve().parent
     out = args.out
@@ -46,6 +51,8 @@ def main():
 
     for phase in ("speak", "timeline", "sound"):
         run(src / (phase + ".py"))
+    if args.cast_only:
+        return
     run(here / "build_stage.py")
     subprocess.run(
         [
