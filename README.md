@@ -1,5 +1,7 @@
 # Hamlet NES Live for the R36S
 
+Original NES production by **[@hoodbroskillson](https://github.com/hoodbroskillson)** · [Hamlet on the NES](https://github.com/hoodbroskillson/hamlet-nes)
+
 Watch a run through *Super Mario Bros.* turn into a fully voiced performance of Shakespeare’s *Hamlet*. All five acts run live in an NES emulator on the handheld. After the curtain call, Mario returns.
 
 **2 hours 41 minutes** · **32 places to jump in** · **Works offline on ArkOS**
@@ -71,6 +73,12 @@ The loader normalizes the cartridge header in memory. Your game file, stock Retr
 
 ## Credits
 
-Based on [Hamlet NES by hoodbroskillson](https://github.com/hoodbroskillson/hamlet-nes). See the [production credits](https://github.com/hoodbroskillson/hamlet-nes/blob/main/NOTICE.md) and licenses for [Do the Mario](Do-the-Mario-LICENSE.txt), [RatNES](RatNES-LICENSE.txt) and [FCEUmm](live/COPYING). The adapter is licensed under GPL-2.0-or-later.
+**[@hoodbroskillson](https://github.com/hoodbroskillson) created [Hamlet on the NES](https://github.com/hoodbroskillson/hamlet-nes).** Their production stages all five acts of William Shakespeare’s *Hamlet* inside *Super Mario Bros.* The staging, cast assignments, dialogue timing and controller performance come from that project.
+
+This R36S port adds live FCEUmm playback on ArkOS, the scene browser, handheld controls, bookmarks and replay checks. The voices were generated locally using the original production’s scripts.
+
+- **Replay technology** · [Do the Mario ACE](https://github.com/hoodbroskillson/do-the-mario-ace) by hoodbroskillson and contributors, and RatNES by Mikola Lysenko. The [original production notes](https://github.com/hoodbroskillson/hamlet-nes/blob/main/NOTICE.md) also credit the Mario opening route.
+- **Play and voices** · William Shakespeare, [Project Gutenberg edition 1524](https://www.gutenberg.org/ebooks/1524) and [Piper’s VCTK medium voice model](https://huggingface.co/rhasspy/piper-voices/tree/main/en/en_GB/vctk/medium).
+- **Licenses** · [Do the Mario](Do-the-Mario-LICENSE.txt), [RatNES](RatNES-LICENSE.txt) and [FCEUmm](live/COPYING). The controller adapter is licensed under GPL-2.0-or-later.
 
 Screenshots come from the live player on an R36S. *Super Mario Bros.* and its characters belong to Nintendo. This independent project includes no cartridge image, voice model, controller movie or emulator save states.

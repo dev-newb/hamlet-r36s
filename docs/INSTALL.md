@@ -2,6 +2,8 @@
 
 # Install Hamlet NES Live on an R36S
 
+Original NES production by **[@hoodbroskillson](https://github.com/hoodbroskillson)** · [Hamlet on the NES](https://github.com/hoodbroskillson/hamlet-nes)
+
 **Already see Ports → Hamlet NES Live?** Open it. The first minute of *Super Mario Bros.* is part of the show. [Skip to the controls](../README.md#controls-at-a-glance).
 
 This guide covers a **64-bit ArkOS** handheld with an **EASYROMS** partition and a `ports` folder. The live player takes about **134 MiB** in addition to your game file. It runs offline once installed.

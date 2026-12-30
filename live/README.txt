@@ -1,7 +1,11 @@
 Hamlet NES Live  /  ArkOS
 ========================
 
-A live FCEUmm replay of Hamlet NES, from power-on to the return to Mario.
+Original NES production by hoodbroskillson
+Hamlet on the NES    https://github.com/hoodbroskillson/hamlet-nes
+Based on William Shakespeare's Hamlet.
+
+This R36S port plays the entire production live in FCEUmm on ArkOS.
 The opening is a scripted controller performance. Both controller ports
 supply movie inputs. The NES audio unit feeds SDL and normal ArkOS audio.
 Keep the cartridge in the location listed in cartridge.path.

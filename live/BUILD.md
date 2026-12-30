@@ -1,5 +1,7 @@
 # Build Hamlet NES Live
 
+Original NES production by **[@hoodbroskillson](https://github.com/hoodbroskillson)** · [Hamlet on the NES](https://github.com/hoodbroskillson/hamlet-nes)
+
 [← Player guide](../README.md) · [Install a package you already have](../docs/INSTALL.md) · [Scene list](../docs/SCENES.md)
 
 Use this page to make a new **Hamlet NES Live** package. If you already have a working card or a private build, you can [copy it to a card](../docs/INSTALL.md#copy-the-two-items) without building anything.

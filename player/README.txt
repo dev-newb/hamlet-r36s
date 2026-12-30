@@ -1,5 +1,7 @@
 HAMLET NES  /  R36S
-William Shakespeare, Prince of Denmark
+Original NES production by hoodbroskillson
+Hamlet on the NES    https://github.com/hoodbroskillson/hamlet-nes
+Based on William Shakespeare's Hamlet.
 
 The opening follows the recorded controller performance from power-on.
 The handheld runs the local cartridge once during preparation, then

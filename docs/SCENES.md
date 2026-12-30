@@ -2,6 +2,8 @@
 
 # Find a scene or speech
 
+Original NES production by **[@hoodbroskillson](https://github.com/hoodbroskillson)** · [Hamlet on the NES](https://github.com/hoodbroskillson/hamlet-nes)
+
 Press **X** during playback. Move **Up** or **Down** one entry at a time, or press **Left** or **Right** to move eight. Press **A** to play the highlighted entry. **B** returns to your previous spot.
 
 **Numbered scenes** start at the scene card. **Quoted lines** take you straight to a speech. For example, choose **27** for the graveyard scene or **28** to hear Hamlet address Yorick.

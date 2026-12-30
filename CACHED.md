@@ -1,5 +1,7 @@
 # Hamlet NES · cached edition
 
+Original NES production by **[@hoodbroskillson](https://github.com/hoodbroskillson)** · [Hamlet on the NES](https://github.com/hoodbroskillson/hamlet-nes)
+
 [Back to the live player and controls](README.md)
 
 ## How playback works
