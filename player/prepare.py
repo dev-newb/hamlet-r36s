@@ -28,10 +28,9 @@ def main():
     total = 0
     mismatches = []
     start = time.monotonic()
-    with (
-        open(dest / "boot.rgb.tmp", "wb") as video,
-        open(dest / "boot.pcm.tmp", "wb") as audio,
-    ):
+    rgb = dest / "boot.rgb.tmp"
+    pcm = dest / "boot.pcm.tmp"
+    with rgb.open("wb") as video, pcm.open("wb") as audio:
         for i in range(FRAMES):
             n = r.step()
             img = r.pixels.raw

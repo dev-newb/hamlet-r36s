@@ -18,6 +18,21 @@ for name in boot.json boot.rgb boot.pcm player.py; do
   cp "$name" "$port/$name.new"
   cmp "$name" "$port/$name.new"
 done
+(cd "$port" && python3 - <<'PYTHON'
+# Attenuate residual DC at the splice using a 10 ms fade on the silent title.
+from pathlib import Path
+import array
+p=Path('boot.pcm.new')
+with p.open('r+b') as f:
+    f.seek(-480*4,2)
+    a=array.array('h',f.read())
+    print('Last 10 ms peak',max(map(abs,a)))
+    for i,s in enumerate(a):
+        a[i]=int(s*(479-i//2)/479)
+    f.seek(-480*4,2)
+    f.write(a.tobytes())
+PYTHON
+)
 if [[ -e "$port/player.py" && ! -e "$port/player-v1.py" ]]; then
   cp "$port/player.py" "$port/player-v1.py"
 fi

@@ -97,7 +97,7 @@ pub unsafe extern "C" fn replay_step(
         .zip(&r.mixer.samples)
     {
         let x = sample as i32;
-        r.highpass = x - r.previous + ((r.highpass * 32640) >> 15);
+        r.highpass = x - r.previous + ((r.highpass * 32640) / 32768);
         r.previous = x;
         pair.fill((r.highpass * 2).clamp(-32767, 32767) as i16);
     }

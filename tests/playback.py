@@ -15,12 +15,12 @@ v = p.Screen()
 
 def drive(buttons):
     time.sleep(0.6)
-    for btn in buttons:
+    for index, btn in enumerate(buttons):
         evt = (p.U * 16)()
         evt[0] = 0x603
         evt[3] = 256 + btn
         p.S.SDL_PushEvent(evt)
-        time.sleep(0.16)
+        time.sleep(0.7 if index == 0 else 0.16)
 
 
 def run(buttons):
