@@ -76,3 +76,9 @@ Run the host-side unit tests with `python3 -m unittest discover -s tests`. The s
 For a playback check, run `python3 -B /path/to/tests/handoff.py --full` from the installed hamlet-nes directory with the display free. This plays from power-on through the first spoken lines, checks the audio queue and timing, and leaves bookmarks untouched. Omit --full to start five seconds before the title.
 
 The reference R36S completed preparation in about five minutes. It generated 2,459 distinct image updates over the first 3,855 frames. All 336 frames shared between the emulator and the theatre matched. Expect about 20 MiB of extra storage for the opening in addition to the theatre files.
+
+### Timing on the handheld
+
+SDL exposes queued samples in blocks. During the opening, the player uses a monotonic clock between audio updates to avoid stepping through scrolling scenes at the coarser audio buffer rate. A seek, pause or discrepancy greater than 40 ms reanchors the clock. The stage uses the ordinary queue position after the overlapping title sequence.
+
+For an existing installation, the player reads the original bookmark as a stage-relative position and shifts it forward by the opening duration. Selecting Start continues the same passage even though the displayed time increases. The old bookmark and original cartridge file are preserved.

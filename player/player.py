@@ -191,11 +191,25 @@ class Sound:
         self.buf = c.create_string_buffer(5760 * 4)
         spec = Spec(48000, 0x8010, 2, 0, 512)
         self.dev = good(S.SDL_OpenAudioDevice(None, 0, c.byref(spec), None, 0))
+        self.anchor = None
         self.end = 0
         self.eof = False
 
     def pos(self):
         return max(0, self.end - S.SDL_GetQueuedAudioSize(self.dev) // 4)
+
+    def display_pos(self):
+        """Interpolate between coarse ALSA buffer updates during scrolling."""
+        pos = self.pos()
+        if self.anchor is None or pos >= boot_end:
+            return pos
+        estimated = round((time.monotonic() - self.anchor) * 48000)
+        # Resync after a suspend or real underrun. Do not follow each individual
+        # chunk, which can be longer than a 60 Hz video frame on this handheld.
+        if abs(pos - estimated) > 1920:
+            self.anchor = time.monotonic() - pos / 48000
+            return pos
+        return min(self.end, estimated, boot_end - 1)
 
     def fill(self):
         if self.eof or self.end - self.pos() > 11000:
@@ -221,6 +235,7 @@ class Sound:
 
     def pause(self, paused):
         S.SDL_PauseAudioDevice(self.dev, int(paused))
+        self.anchor = None if paused else time.monotonic() - self.pos() / 48000
 
     def seek(self, pos):
         self.pause(True)
@@ -489,7 +504,7 @@ def run(v, a):
             continue
         if not paused:
             a.fill()
-        p = a.pos()
+        p = a.display_pos()
         if a.eof and p >= a.end:
             return save(0)
         if not paused or force:
@@ -497,7 +512,7 @@ def run(v, a):
         if time.monotonic() - lastsave > 60 and not paused:
             save(p)
             lastsave = time.monotonic()
-        time.sleep((0.002 if p < boot_end else 0.012) if not paused else 0.025)
+        time.sleep((0.0015 if p < boot_end else 0.012) if not paused else 0.025)
 
 
 def test(v, a):

@@ -31,7 +31,7 @@ try:
         if p.S.SDL_GetQueuedAudioSize(a.dev) == 0:
             stalls += 1
         a.fill()
-        pos = a.pos()
+        pos = a.display_pos()
         assert pos >= last
         v.draw(pos, a.total, False)
         if v.stage.last != previous:
