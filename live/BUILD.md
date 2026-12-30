@@ -37,7 +37,7 @@ DYLD_LIBRARY_PATH="$OUT/fceumm" .venv/bin/python -B live/build_movie.py \
 
 The build compares the theatre picture on **every** frame with the upstream renderer. It also compares all theatre direct-load writes to the reference audio data. A timing mismatch aborts the build. FCEUmm presents a frame one tick after the reference renderer, which puts the title at zero-based frame 3,520. The full performance starts at frame 0.
 
-The private package is in `$OUT/port`. Its controller movie contains the stage and voice data, and its checkpoint file contains emulator memory. Keep the entire package private. The program only reads the normalized cartridge while it is running. It does not require a second game file on the SD card.
+The private package is in `$OUT/port`. To verify its checksums on the Mac, run `(cd "$OUT/port" && shasum -a 256 -c SHA256SUMS)`. Its controller movie contains the stage and voice data, and its checkpoint file contains emulator memory. Keep the entire package private. The program only reads the normalized cartridge while it is running. It does not require a second game file on the SD card.
 
 ## Install
 

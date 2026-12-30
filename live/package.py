@@ -41,9 +41,11 @@ def package(dest, production, cartridge):
     )
     with (dest / "SHA256SUMS").open("w") as sums:
         for name in names:
+            digest = hashlib.sha256()
             with (dest / name).open("rb") as f:
-                digest = hashlib.file_digest(f, "sha256").hexdigest()
-            print(digest, " ", name, sep="", file=sums)
+                for chunk in iter(lambda: f.read(1024 * 1024), b""):
+                    digest.update(chunk)
+            print(f"{digest.hexdigest()}  {name}", file=sums)
 
 
 if __name__ == "__main__":
