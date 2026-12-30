@@ -1,37 +1,76 @@
-# Hamlet on the R36S
+# Hamlet NES Live for the R36S
 
-**Ports → Hamlet NES Live** runs the [five-act Hamlet NES performance](https://github.com/hoodbroskillson/hamlet-nes) in FCEUmm on ArkOS. Start at power-on, watch the Super Mario Bros. opening give way to Hamlet, then see the game return after the curtain call. The whole performance runs offline.
+Watch a run through *Super Mario Bros.* turn into a fully voiced performance of Shakespeare’s *Hamlet*. All five acts run live in an NES emulator on the handheld. After the curtain call, Mario returns.
 
-A new installation starts automatically. If you have a bookmark, press **A** to begin again or **Start** to resume. The original **Hamlet NES** port and its bookmark are independent.
+**2 hours 41 minutes** · **32 places to jump in** · **Works offline on ArkOS**
 
-| During playback | Action |
+[Install on a new card](docs/INSTALL.md) · [Find a scene or speech](docs/SCENES.md) · [Printable guide (PDF)](docs/Hamlet-NES-Live.pdf)
+
+## Start watching
+
+On the R36S, open **Ports → Hamlet NES Live**. If you see two Hamlet entries, choose the one ending in **Live**. The older **Hamlet NES** player has its own bookmark.
+
+<p align="center">
+  <img src="docs/screenshots/mario-opening.png" width="380" alt="Super Mario Bros. World 1-1 plays automatically at the start.">
+  <img src="docs/screenshots/hamlet-title.png" width="380" alt="The Hamlet title card appears about a minute later, with Hamlet holding a skull.">
+</p>
+
+Mario moves on his own. Let him play for **about 59 seconds**, or press <kbd>R1</kbd> once to jump to the Hamlet title. The first spoken line, “Who’s there?”, comes about eight seconds after the title. Sound goes to the usual speaker or headphones.
+
+## Hear “To be, or not to be”
+
+1. Press <kbd>X</kbd> to open **Scenes & Lines**.
+2. Use the D-pad to highlight **“To be, or not to be”** at **1:09:01**. The numbered row just above it starts the whole scene. The quoted row takes you straight to the speech.
+3. Press <kbd>A</kbd> to play, or <kbd>B</kbd> to go back without moving your place.
+
+<p align="center">
+  <img src="docs/screenshots/scenes-and-lines.png" width="380" alt="Scenes and Lines with entry 14 of 32 highlighted, the quoted speech at 1:09:01.">
+  <img src="docs/screenshots/soliloquy.png" width="380" alt="The stage during Hamlet’s soliloquy, with the speaker and dialogue below.">
+</p>
+
+**Menu shortcut** · Up and Down move one row. Left and Right or <kbd>L1</kbd> and <kbd>R1</kbd> move eight rows. [See all 32 entries with times](docs/SCENES.md).
+
+## Save your place
+
+Press <kbd>Start</kbd> to pause, then <kbd>B</kbd> to **save and exit**. Next time, press <kbd>Start</kbd> to resume at the time shown. Press <kbd>A</kbd> instead to watch the opening again.
+
+<p align="center">
+  <img src="docs/screenshots/paused.png" width="380" alt="Pause menu during Act III with B for Save and exit and Y for Restart play.">
+  <img src="docs/screenshots/resume.png" width="380" alt="Welcome screen with A for the opening, Start to resume at 1:09:02, and B to exit.">
+</p>
+
+The welcome screen appears when you have a bookmark. On the first launch, the opening starts automatically.
+
+## Controls at a glance
+
+| To do this | Press |
 | --- | --- |
-| A or Start | Pause or continue |
-| X | Browse scenes and speeches. Use the D-pad to move, A to play, B to cancel |
-| L1 or R1 | Previous or next chapter. R1 during gameplay jumps to the title |
-| D-pad left or right | Seek 15 seconds |
-| Y while paused | Rewind to power-on |
-| B while paused, or Select + Start | Save and quit |
+| Pause or continue | <kbd>A</kbd> or <kbd>Start</kbd> |
+| Go back or forward 15 seconds | D-pad Left or Right |
+| Go to the previous or next scene | <kbd>L1</kbd> or <kbd>R1</kbd> |
+| Browse scenes and speeches | <kbd>X</kbd> |
+| Restart from the Mario opening | Pause, press <kbd>Y</kbd>, then <kbd>A</kbd> to play |
+| Save and quit | Pause and press <kbd>B</kbd>, or hold <kbd>Select</kbd> and press <kbd>Start</kbd> |
 
-The opening follows a predetermined controller performance. The user can seek and pause it. Normal platform game controls are unavailable during the replay.
+## Setup and help
 
-## What runs on the console
+- **Installing for the first time?** [Start with the install guide](docs/INSTALL.md). You’ll need your own compatible *Super Mario Bros.* cartridge dump. The GitHub download contains the source and documentation.
+- **Can’t see the port, hear the voices or find your save?** [Check these common fixes](docs/INSTALL.md#troubleshooting).
+- **Building the player?** See the [Mac build instructions and hardware tests](live/BUILD.md) or the [earlier cached edition](CACHED.md).
 
-A dedicated build of [FCEUmm](https://github.com/libretro/libretro-fceumm/tree/dac51b8e48afffb0532190972b94e4a5aea7d6f1) runs the local cartridge for the entire performance. The normal RetroArch cores, settings, saves and cartridge stay untouched. The loader checks the game data and normalizes only the 16-byte header in memory.
+<details>
+<summary>How does the transition work?</summary>
 
-The production uses two controllers as a data source. Ordinary frontend input sampling cannot supply the hundreds of different controller readings required within one frame. A small [controller adapter](live/adapter.c) supplies a fresh pair on each strobe. All sound, including speech, goes through the emulated NES audio unit, SDL and the normal ArkOS speaker or headphone route. The console uses lossless zlib blocks for the controller movie. It has no separate audio track or prerecorded video to switch to.
+The [original Hamlet NES production](https://github.com/hoodbroskillson/hamlet-nes) sends precisely timed inputs through two emulated controllers. The handheld reads those inputs and runs the cartridge continuously, from power-on through the final return to Mario.
 
-For seeking, the player restores the nearest earlier emulator state, including the controller positions, then runs forward to the selected audio sample. Starting at power-on needs no state restore. The live player checks timing and controller counts throughout playback and keeps a short queue of pictures tied to the sound clock.
+The live port uses a separate [FCEUmm build](https://github.com/libretro/libretro-fceumm/tree/dac51b8e48afffb0532190972b94e4a5aea7d6f1) with a small [controller adapter](live/adapter.c). The emulator generates each picture and sends all sound, including the voices, through its NES audio unit. The controller file uses lossless compression. Playback needs no separate video or audio track.
 
-## Build and verify
+The loader normalizes the cartridge header in memory. Your game file, stock RetroArch cores and game saves stay untouched. [Read the results of the full R36S replay check](live/BUILD.md#reference-run).
 
-* [Build and install Hamlet NES Live](live/BUILD.md) from local inputs. This includes the full replay checks.
-* [Build the earlier cached edition](CACHED.md) for the separate **Hamlet NES** entry.
+</details>
 
-The reference production runs for 2 hours, 41 minutes and 20 seconds. The title appears at 58.57 seconds and the first line begins at 1 minute, 7.09 seconds. Regenerating the cast can change the later times. Use **X** to find a particular scene or line.
+## Credits
 
-## Sources and credits
+Based on [Hamlet NES by hoodbroskillson](https://github.com/hoodbroskillson/hamlet-nes). See the [production credits](https://github.com/hoodbroskillson/hamlet-nes/blob/main/NOTICE.md) and licenses for [Do the Mario](Do-the-Mario-LICENSE.txt), [RatNES](RatNES-LICENSE.txt) and [FCEUmm](live/COPYING). The adapter is licensed under GPL-2.0-or-later.
 
-This repository contains source only. Keep cartridge images, generated input movies, emulator states, production text, voice models, audio, video and local device paths out of Git. The scripts use a locally supplied cartridge.
-
-See the original [production notes](https://github.com/hoodbroskillson/hamlet-nes/blob/main/NOTICE.md), [Do the Mario license](Do-the-Mario-LICENSE.txt), [RatNES license](RatNES-LICENSE.txt) and [FCEUmm license](live/COPYING). The FCEUmm adapter is licensed under GPL-2.0-or-later. This independent project has no affiliation with Nintendo.
+Screenshots come from the live player on an R36S. *Super Mario Bros.* and its characters belong to Nintendo. This independent project includes no cartridge image, voice model, controller movie or emulator save states.

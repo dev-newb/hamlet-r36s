@@ -8,7 +8,7 @@ RatNES runs the local cartridge on the handheld during preparation. The loader r
 
 The RatNES adapter uses the upstream controller poll sequence and verifies its endpoint at 114,801,468 CPU cycles, 94,528 latches and program counter 03F6. The first 336 theatre frames overlap the replay. Each image is checked against the upstream stage renderer. The player switches at frame 3,855 to the matching point in the stage and Opus tracks. A single SDL audio queue clocks both sections. The rest of the play uses the theatre renderer with the new locally synthesized cast.
 
-The repository contains source only. Keep cartridge images, model weights, controller streams, decoded audio, stage images, generated shows and console backups outside Git. No external game files are downloaded by these scripts.
+The repository contains source and illustrated guides. Keep cartridge images, model weights, controller streams, decoded audio, generated shows and console backups outside Git. The build reads a game you supply locally.
 
 ## Build on a Mac
 

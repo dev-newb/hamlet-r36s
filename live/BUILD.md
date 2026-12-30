@@ -1,12 +1,32 @@
 # Build Hamlet NES Live
 
-The host tools run on an Apple silicon Mac with Python 3.12, the Xcode command line tools, Git, GNU Make and Zig 0.14.1. The target is 64-bit ArkOS on an R36S. It needs Python 3.7 or later, SDL2 with KMSDRM and ALSA support, SDL2_ttf and DejaVu Sans Bold. The tested port uses about 134 MiB. Allow additional space for a temporary package and at least 2 GiB of scratch space on the Mac.
+[← Player guide](../README.md) · [Install a package you already have](../docs/INSTALL.md) · [Scene list](../docs/SCENES.md)
+
+Use this page to make a new **Hamlet NES Live** package. If you already have a working card or a private build, you can [copy it to a card](../docs/INSTALL.md#copy-the-two-items) without building anything.
+
+## Before you start
+
+- **Mac** · The tested build uses Apple silicon, Python 3.12, the Xcode command line tools, Git and GNU Make. The steps below install Zig 0.14.1 in the project’s Python environment.
+- **R36S** · The target is 64-bit ArkOS with Python 3.7 or later, SDL2 with KMSDRM and ALSA support, SDL2_ttf and DejaVu Sans Bold.
+- **Storage** · Allow several GB on the Mac for the cast, compiler and temporary checks. The installed player uses about 134 MiB. The Terminal installation also needs room for a temporary copy.
+- **Game** · Supply your own 40,976-byte *Super Mario Bros. (World)* NES cartridge dump. Both the Mac and the R36S need access to the same game data.
 
 ## Prepare local inputs
 
-Run from the root of this repository. The commands below use absolute local paths in `ROM`, `TEXT` and `VOICE`. Set `DEVICE_ROM` to the path of the existing game on the handheld. Use a local 40,976-byte World cartridge image. The expected SHA-256 after header normalization is `0b3d9e1f01ed1668205bab34d6c82b0e281456e137352e4f36a9b2cfa3b66dea`. No changes are written to that file.
+Open Terminal in the top folder of this repository, next to `production.py`. Use a workspace path without spaces. Run the steps in the same Terminal window. **Replace these example paths** with the locations of your files. The first three paths are on the Mac. The last one is the location on the R36S. Keep the quotation marks if your game filename contains spaces.
 
-Use the [Gutenberg text](https://www.gutenberg.org/ebooks/1524) and [Piper voice with its adjacent configuration](https://huggingface.co/rhasspy/piper-voices/tree/main/en/en_GB/vctk/medium) specified by the upstream project. An existing cast with `source.txt`, `show.json`, `jaw.bin` and `mix.s16` can be reused. In that case skip the last command below and use its directory in place of `../production`.
+```bash
+export ROM="$HOME/HamletInputs/My Game.nes"
+export TEXT="$HOME/HamletInputs/hamlet.txt"
+export VOICE="$HOME/HamletInputs/en_GB-vctk-medium.onnx"
+export DEVICE_ROM="/roms/nes/My Game.nes"
+```
+
+Use the [Gutenberg text](https://www.gutenberg.org/ebooks/1524) and [Piper VCTK medium voice](https://huggingface.co/rhasspy/piper-voices/tree/main/en/en_GB/vctk/medium) specified by the [original production](https://github.com/hoodbroskillson/hamlet-nes). Keep the adjacent `.onnx.json` configuration beside the `.onnx` file. If you have already generated a cast, you can omit `TEXT` and `VOICE` and skip the cast step below.
+
+### Get the tools
+
+The following commands put the two upstream projects beside this repository and create a local Python environment. Use a fresh workspace or reuse copies at the revisions shown.
 
 ```bash
 git clone https://github.com/hoodbroskillson/hamlet-nes ../hamlet-nes
@@ -16,6 +36,27 @@ git -C ../engine checkout 9f9d7665a21d639234923f05fdd79da4c744ef5c
 python3.12 -m venv .venv
 .venv/bin/python -m pip install -r requirements.txt ziglang==0.14.1
 .venv/bin/python -m unittest discover -s tests
+```
+
+### Check the game before building the cast
+
+```bash
+.venv/bin/python - "$ROM" <<'PYTHON'
+from pathlib import Path
+import sys
+from player.opening import corrected
+corrected(Path(sys.argv[1]).read_bytes())
+print("Compatible cartridge")
+PYTHON
+```
+
+Look for **Compatible cartridge**. If the check fails, verify that you selected an unzipped `.nes` file and the correct edition. The check normalizes the header in memory and leaves the file alone. The expected SHA-256 after normalization is `0b3d9e1f01ed1668205bab34d6c82b0e281456e137352e4f36a9b2cfa3b66dea`.
+
+### Generate the cast once
+
+Use an empty output directory. If you already have `source.txt`, `show.json`, `jaw.bin` and `mix.s16`, skip this step and use their folder in place of `../production` in later commands.
+
+```bash
 .venv/bin/python production.py --cast-only --rom "$ROM" --text "$TEXT" \
     --voice "$VOICE" --hamlet ../hamlet-nes --engine ../engine --out ../production
 ```
@@ -41,7 +82,9 @@ The private package is in `$OUT/port`. To verify its checksums on the Mac, run `
 
 ## Install
 
-Copy the contents of `$OUT/port/` to a new private scratch directory on ArkOS, outside the Ports menu. From that directory on the handheld, run the following.
+For a card reader, follow the [illustrated installation guide](../docs/INSTALL.md#prepare-the-two-items).
+
+For a Terminal installation, copy the contents of `$OUT/port/` to a new private scratch directory on ArkOS, outside the Ports menu. From that directory on the handheld, run the following.
 
 ```bash
 bash install_live.sh
