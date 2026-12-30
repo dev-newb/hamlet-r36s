@@ -91,4 +91,6 @@ For an SDL test with the display available, use `bash '../Hamlet NES Live.sh' --
 | Verified seek points | 3,264 |
 | Scene and line menu entries | 32 |
 
+The reference R36S also completed an uninterrupted headless run from power-on to the final input. All 581,758 frames passed across 3,264 intervals in 3,189.08 seconds of accelerated execution. Every interval matched the host run's picture and sound-write CRC, exact audio sample clock and controller counters. The host verification separately reproduced all 581,758 frames by restoring each checkpoint in turn. The full on-device test ran without opening the display or speakers.
+
 On the reference R36S the first 72.094 seconds of audio played in 72.136 seconds of wall time. The display test counted 4,333 new emulated frames, 2,498 changed pictures, zero late changes and zero empty audio queues in that window. The rest of the frames repeat an unchanged picture. The Act III and ending checks also had zero late changes and zero audio underruns. The audio device was routed to the normal speaker and headphone path. In the host audio comparison, each of the five excerpts had identical left and right samples, with absolute correlation from 0.9859 to 0.9928 and a maximum measured offset of 1.375 ms against the cast mix. These figures measure the digital output and timing.
